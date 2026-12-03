@@ -1,6 +1,8 @@
 package com.example.turnosapp.reservation.data
 
+import com.example.turnosapp.core.model.Page
 import com.example.turnosapp.reservation.domain.model.Reservation
+import com.example.turnosapp.reservation.domain.model.ReservationStatus
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -28,4 +30,22 @@ interface ReservationRepository {
 
     /** El proceso activo del usuario, o null si no tiene ninguno (ADR-0080). */
     suspend fun findActive(): Result<Reservation?>
+
+    /**
+     * Una página de las reservas propias, de la más nueva a la más vieja (HU-08). Turnos responde con
+     * su base: funciona aunque la cátedra o el catálogo no estén disponibles (ADR-0025).
+     *
+     * @param status el estado por el que se filtra, o null para todas.
+     * @param page la página, desde 0.
+     */
+    suspend fun list(status: ReservationStatus?, page: Int): Result<Page<Reservation>>
+
+    /**
+     * Cancela una reserva propia confirmada (HU-09, ADR-0026). Turnos responde con la reserva en
+     * `CANCELLED`, también si ya lo estaba. `RESERVATION_NOT_CANCELLABLE` (no confirmada o el turno ya
+     * empezó, ADR-0071) llega como `AppError.Business`; la cátedra caída, como `AppError.Unavailable`.
+     *
+     * @param reason el motivo; en blanco, se cancela sin motivo.
+     */
+    suspend fun cancel(reservationId: String, reason: String): Result<Reservation>
 }

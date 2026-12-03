@@ -1,6 +1,10 @@
 package com.example.turnosapp.core.di
 
 import com.example.turnosapp.auth.data.AuthRepository
+import com.example.turnosapp.availability.data.AvailabilityRepository
+import com.example.turnosapp.availability.data.AvailabilityRepositoryImpl
+import com.example.turnosapp.availability.data.mapper.AvailabilityMapper
+import com.example.turnosapp.availability.data.remote.AvailabilityApi
 import com.example.turnosapp.auth.data.AuthRepositoryImpl
 import com.example.turnosapp.auth.data.mapper.RegistrationMapper
 import com.example.turnosapp.auth.data.remote.AuthApi
@@ -13,6 +17,10 @@ import com.example.turnosapp.professional.data.ProfessionalRepository
 import com.example.turnosapp.professional.data.ProfessionalRepositoryImpl
 import com.example.turnosapp.professional.data.mapper.ProfessionalMapper
 import com.example.turnosapp.professional.data.remote.ProfessionalApi
+import com.example.turnosapp.reservation.data.ReservationRepository
+import com.example.turnosapp.reservation.data.ReservationRepositoryImpl
+import com.example.turnosapp.reservation.data.mapper.ReservationMapper
+import com.example.turnosapp.reservation.data.remote.ReservationApi
 import com.example.turnosapp.search.data.SearchRepository
 import com.example.turnosapp.search.data.SearchRepositoryImpl
 import com.example.turnosapp.search.data.mapper.SearchMapper
@@ -46,4 +54,10 @@ class AppContainer(
 
     val professionalRepository: ProfessionalRepository =
         ProfessionalRepositoryImpl(ProfessionalApi(httpClient, urls), ProfessionalMapper())
+
+    val availabilityRepository: AvailabilityRepository =
+        AvailabilityRepositoryImpl(AvailabilityApi(httpClient, urls), AvailabilityMapper())
+
+    val reservationRepository: ReservationRepository =
+        ReservationRepositoryImpl(ReservationApi(httpClient, urls), ReservationMapper())
 }

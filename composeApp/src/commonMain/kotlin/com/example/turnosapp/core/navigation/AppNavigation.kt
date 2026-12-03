@@ -34,6 +34,7 @@ import com.example.turnosapp.auth.ui.SessionViewModel
 import com.example.turnosapp.core.di.AppContainer
 import com.example.turnosapp.myreservations.ui.MyReservationsRoute
 import com.example.turnosapp.professional.ui.ProfessionalRoute
+import com.example.turnosapp.reservation.ui.ReservationRoute
 import com.example.turnosapp.search.ui.SearchRoute
 import kotlinx.datetime.LocalDate
 
@@ -131,6 +132,7 @@ fun AppNavigation(
                 SearchRoute(
                     container = container,
                     onProfessionalClick = { id, date -> navController.navigate(Professional(id, date?.toString())) },
+                    onActiveReservationClick = { id -> navController.navigate(Reservation(id)) },
                 )
             }
             composable<Professional> { backStackEntry ->
@@ -145,7 +147,39 @@ fun AppNavigation(
             }
             composable<Availability> { backStackEntry ->
                 val route = backStackEntry.toRoute<Availability>()
-                AvailabilityRoute(professionalId = route.professionalId, date = LocalDate.parse(route.date))
+                AvailabilityRoute(
+                    container = container,
+                    professionalId = route.professionalId,
+                    date = LocalDate.parse(route.date),
+                    onBack = { navController.popBackStack() },
+                    onReservationStarted = { id ->
+                        // Turnos disponibles sale de la pila: su lista ya no está al día (ADR-0080).
+                        // Atrás desde la reserva vuelve a Profesional.
+                        navController.navigate(Reservation(id)) {
+                            popUpTo<Availability> { inclusive = true }
+                        }
+                    },
+                )
+            }
+            composable<Reservation> { backStackEntry ->
+                ReservationRoute(
+                    container = container,
+                    reservationId = backStackEntry.toRoute<Reservation>().reservationId,
+                    onBack = { navController.popBackStack() },
+                    // Primero se descarta lo apilado sobre Buscar (Profesional y la reserva terminada), así
+                    // la barra inferior no lo guarda ni lo vuelve a mostrar al tocar Buscar.
+                    onMyReservations = {
+                        navController.popBackStack<Search>(inclusive = false)
+                        navController.navigateToTab(TopLevelDestination.MY_RESERVATIONS)
+                    },
+                    onSearch = { navController.popBackStack<Search>(inclusive = false) },
+                    onChooseAnotherSlot = { id, date ->
+                        // La reserva terminada sale de la pila: Atrás desde los turnos vuelve a Profesional.
+                        navController.navigate(Availability(id, date.toString())) {
+                            popUpTo<Reservation> { inclusive = true }
+                        }
+                    },
+                )
             }
             composable<MyReservations> { MyReservationsRoute() }
             composable<Admin> { AdminRoute() }

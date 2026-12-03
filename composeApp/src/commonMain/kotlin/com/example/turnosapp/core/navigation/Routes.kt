@@ -38,9 +38,15 @@ data class Professional(
     val date: String? = null,
 )
 
-/** Turnos disponibles de un profesional en una fecha. Provisoria hasta la M4. */
+/** Turnos disponibles de un profesional en una fecha. */
 @Serializable
 data class Availability(
     val professionalId: Long,
     val date: String,
+)
+
+/** Reserva en curso: el seguimiento de un proceso de reserva, por su id local de turnos. */
+@Serializable
+data class Reservation(
+    val reservationId: String,
 )
